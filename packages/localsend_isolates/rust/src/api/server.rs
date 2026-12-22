@@ -581,6 +581,116 @@ impl RsHttpServer {
         }
     }
 
+    /// Answers the pending [RsServerEvent::FileUpload] event by streaming the
+    /// incoming bytes directly into an encrypted BFV1 vault file (`<vault_root>/items/<item_id>.bfv`).
+    ///
+    /// Plaintext never touches disk or temp files. Progress (0.0..=1.0) is
+    /// emitted on [sink]; failures are emitted via `sink.add_error`.
+    #[allow(clippy::too_many_arguments)]
+    pub async fn respond_file_upload_vault(
+        &self,
+        sink: StreamSink<f64>,
+        session_id: String,
+        file_id: String,
+        vault_root: String,
+        item_id: String,
+        master_key_hex: String,
+        file_size: u64,
+        expected_sha256: Option<String>,
+    ) {
+        let result = async {
+            let key = crate::vault::parse_master_key_hex(&master_key_hex)?;
+            let paths = crate::vault::VaultPaths::new(std::path::PathBuf::from(vault_root));
+            paths.ensure_dirs()?;
+            let final_path = paths.item_path(&item_id);
+
+            let Some(target_tx) = self
+                .pending_uploads
+                .lock()
+                .await
+                .remove(&(session_id, file_id))
+            else {
+                return Err(anyhow::anyhow!("No pending file upload for this file"));
+            };
+
+            let (binary_tx, mut binary_rx) = mpsc::channel::<bytes::Bytes>(16);
+            let (result_tx, result_rx) = oneshot::channel::<Result<(), String>>();
+            let (done_tx, done_rx) = oneshot::channel::<Result<(), String>>();
+
+            let progress_sink = sink.clone();
+            tokio::task::spawn_blocking(move || {
+                use sha2::{Digest, Sha256};
+
+                let run = (|| -> Result<(), String> {
+                    let mut writer = crate::vault::Bfv1Writer::create(final_path, &key, file_size)
+                        .map_err(|e| format!("Failed to create vault file: {e}"))?;
+                    let mut hasher = expected_sha256.as_ref().map(|_| Sha256::new());
+                    let mut written: u64 = 0;
+                    let mut last_emit = None::<std::time::Instant>;
+
+                    while let Some(chunk) = binary_rx.blocking_recv() {
+                        writer
+                            .write_all(&chunk)
+                            .map_err(|e| format!("Vault encryption failed: {e}"))?;
+                        if let Some(h) = hasher.as_mut() {
+                            h.update(&chunk);
+                        }
+                        written += chunk.len() as u64;
+
+                        let now = std::time::Instant::now();
+                        let is_final = written >= file_size;
+                        if is_final
+                            || last_emit
+                                .map(|l| now.duration_since(l) >= std::time::Duration::from_millis(20))
+                                .unwrap_or(true)
+                        {
+                            last_emit = Some(now);
+                            let progress = if file_size == 0 {
+                                1.0
+                            } else {
+                                (written as f64 / file_size as f64).min(1.0)
+                            };
+                            let _ = progress_sink.add(progress);
+                        }
+                    }
+
+                    if let (Some(h), Some(expected)) = (hasher, expected_sha256.as_ref()) {
+                        let actual = hex::encode(h.finalize());
+                        if !actual.eq_ignore_ascii_case(expected.trim()) {
+                            return Err("Checksum mismatch".to_string());
+                        }
+                    }
+
+                    writer
+                        .finish()
+                        .map_err(|e| format!("Failed to finalize vault file: {e}"))?;
+                    Ok(())
+                })();
+
+                let _ = result_tx.send(run.clone());
+                let _ = done_tx.send(run);
+            });
+
+            target_tx
+                .send(FileUploadTarget::Stream {
+                    binary_tx,
+                    result_rx,
+                })
+                .map_err(|_| anyhow::anyhow!("Upload request already ended"))?;
+
+            match done_rx.await {
+                Ok(Ok(())) => Ok(()),
+                Ok(Err(err)) => Err(anyhow::anyhow!(err)),
+                Err(_) => Err(anyhow::anyhow!("Vault upload task aborted")),
+            }
+        }
+        .await;
+
+        if let Err(err) = result {
+            let _ = sink.add_error(err);
+        }
+    }
+
     /// Fails the pending [RsServerEvent::FileUpload] event, e.g. because
     /// the application failed to prepare a save target for the file.
     ///
