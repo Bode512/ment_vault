@@ -1,23 +1,52 @@
-$makepri = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\10.*\x64\makepri.exe' | Select-Object -Last 1
-& $makepri.FullName new /pr support\build\msix\content /cf support\build\msix\priconfig.xml /mn support\build\msix\content\AppxManifest.xml /of support\build\msix\content\resources.pri /o
-& 'C:\Program Files (x86)\Windows Kits\10\App Certification Kit\makeappx.exe' pack /o /d support\build\msix\content /nv /p app\windows\localsend_msix_helper.msix
+$ErrorActionPreference = 'Stop'
+$repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+$appRoot = Join-Path $repoRoot 'app'
+$buildRoot = Join-Path $appRoot 'build\menta-vault'
+$payloadDir = Join-Path $buildRoot 'payload'
+$resultDir = Join-Path $buildRoot 'installer'
+$releaseDir = Join-Path $appRoot 'build\windows\x64\runner\Release'
 
-cd app
+Push-Location $appRoot
+try {
+  & fvm flutter build windows
+  if ($LASTEXITCODE -ne 0) {
+    throw "Flutter Windows build failed with exit code $LASTEXITCODE"
+  }
+}
+finally {
+  Pop-Location
+}
 
-fvm flutter clean
-fvm flutter pub get
-fvm flutter build windows
+if (-not (Test-Path $releaseDir)) {
+  throw "Windows release output was not created: $releaseDir"
+}
+if (Test-Path $payloadDir) {
+  Remove-Item -LiteralPath $payloadDir -Recurse -Force
+}
+New-Item -ItemType Directory -Force -Path $payloadDir, $resultDir | Out-Null
+Copy-Item -Path (Join-Path $releaseDir '*') -Destination $payloadDir -Recurse
 
-Remove-Item "D:\inno" -Force  -Recurse -ErrorAction SilentlyContinue
-New-Item -ItemType Directory -Force -Path "D:\inno"
-Copy-Item -Path "build\windows\x64\runner\Release\*" -Destination "D:\inno" -Recurse
-Copy-Item -Path "assets\packaging\logo.ico" -Destination "D:\inno"
+$innoCompiler = (Get-Command iscc.exe -ErrorAction SilentlyContinue).Source
+if (-not $innoCompiler) {
+  $innoCandidates = @(
+    (Join-Path $env:ProgramFiles 'Inno Setup 7\ISCC.exe'),
+    (Join-Path $env:ProgramFiles 'Inno Setup 6\ISCC.exe'),
+    (Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 7\ISCC.exe'),
+    (Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe')
+  )
+  foreach ($candidate in $innoCandidates) {
+    if (Test-Path -LiteralPath $candidate) {
+      $innoCompiler = $candidate
+      break
+    }
+  }
+}
+if (-not $innoCompiler) {
+  throw 'Inno Setup is required to package the Windows build as an installer (.exe).'
+}
+& $innoCompiler "/DPayloadDir=$payloadDir" "/DResultDir=$resultDir" /DSkipSignTool (Join-Path $repoRoot 'support\scripts\compile_windows_exe-inno.iss')
+if ($LASTEXITCODE -ne 0) {
+  throw "Inno Setup failed with exit code $LASTEXITCODE"
+}
 
-cd ..
-
-Copy-Item -Path "support\build\windows\x64\*" -Destination "D:\inno" -Recurse
-Remove-Item "D:\inno-result" -Force  -Recurse -ErrorAction SilentlyContinue
-New-Item -ItemType Directory -Force -Path "D:\inno-result"
-iscc .\support\scripts\compile_windows_exe-inno.iss
-
-Write-Output 'Generated Windows exe installer!'
+Write-Output "Generated Windows installer: $resultDir\menta-vault-setup.exe"

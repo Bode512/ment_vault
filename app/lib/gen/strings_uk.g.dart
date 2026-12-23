@@ -40,7 +40,7 @@ class TranslationsUk extends Translations with BaseTranslations<AppLocale, Trans
 
   // Translations
   @override
-  String get appName => 'LocalSend';
+  String get appName => 'Menta Vault';
   @override
   late final _Translations$general$uk general = _Translations$general$uk._(_root);
   @override
@@ -125,7 +125,7 @@ class _Translations$general$uk extends Translations$general$en {
   @override
   String get decline => 'Відхилити';
   @override
-  String get done => 'Виконано';
+  String get done => 'Готово';
   @override
   String get delete => 'Видалити';
   @override

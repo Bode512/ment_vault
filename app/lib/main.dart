@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:localsend_app/config/brand.dart';
 import 'package:localsend_app/config/init.dart';
 import 'package:localsend_app/config/init_error.dart';
 import 'package:localsend_app/config/theme.dart';
@@ -87,7 +88,7 @@ class LocalSendApp extends StatelessWidget {
           },
           child: ShortcutWatcher(
             child: MaterialApp(
-              title: t.appName,
+              title: brandName,
               locale: TranslationProvider.of(context).flutterLocale,
               supportedLocales: AppLocaleUtils.supportedLocales,
               localizationsDelegates: GlobalMaterialLocalizations.delegates,
@@ -98,8 +99,8 @@ class LocalSendApp extends StatelessWidget {
               builder: (context, child) => WindowBrightnessWatcher(child: TvTextFieldShortcuts(child: child!)),
               navigatorKey: context.read(navigationProvider).key,
               home: RouterinoHome(
-                builder: () => const HomePage(
-                  initialTab: HomeTab.receive,
+                builder: () => HomePage(
+                  initialTab: checkPlatform([TargetPlatform.android]) ? HomeTab.send : HomeTab.receive,
                   appStart: true,
                 ),
               ),

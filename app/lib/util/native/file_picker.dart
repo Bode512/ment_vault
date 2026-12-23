@@ -38,6 +38,7 @@ enum FilePickerOption {
   file(Icons.description),
   folder(Icons.folder),
   media(Icons.image),
+  allMedia(Icons.library_add_check),
   text(Icons.subject),
   app(Icons.apps),
   clipboard(Icons.paste)
@@ -55,6 +56,8 @@ enum FilePickerOption {
         return t.sendTab.picker.folder;
       case FilePickerOption.media:
         return t.sendTab.picker.media;
+      case FilePickerOption.allMedia:
+        return t.sendTab.picker.allMedia;
       case FilePickerOption.text:
         return t.sendTab.picker.text;
       case FilePickerOption.app:
@@ -82,6 +85,7 @@ enum FilePickerOption {
       return [
         FilePickerOption.file,
         FilePickerOption.media,
+        FilePickerOption.allMedia,
         FilePickerOption.clipboard,
         FilePickerOption.text,
         FilePickerOption.folder,
@@ -121,6 +125,10 @@ class PickFileAction extends AsyncGlobalAction {
       case FilePickerOption.media:
         // ignore: use_build_context_synchronously
         await _pickMedia(context, ref);
+        break;
+      case FilePickerOption.allMedia:
+        // ignore: use_build_context_synchronously
+        await _pickAllMedia(context, ref);
         break;
       case FilePickerOption.text:
         // ignore: use_build_context_synchronously
@@ -280,6 +288,114 @@ Future<void> _pickMedia(BuildContext context, Ref ref) async {
           ),
         );
   }
+}
+
+Future<void> _pickAllMedia(BuildContext context, Ref ref) async {
+  try {
+    final permission = await PhotoManager.requestPermissionExtend(
+      requestOption: const PermissionRequestOption(
+        androidPermission: AndroidPermission(
+          type: RequestType.common,
+          mediaLocation: true,
+        ),
+      ),
+    );
+    if (!permission.hasAccess) {
+      if (context.mounted) {
+        await showDialog(context: context, builder: (_) => const NoPermissionDialog());
+      }
+      return;
+    }
+
+    final paths = await PhotoManager.getAssetPathList(type: RequestType.common, onlyAll: true);
+    if (!context.mounted) {
+      return;
+    }
+    if (paths.isEmpty) {
+      _showAllMediaMessage(context, t.sendTab.picker.allMediaNoItems);
+      return;
+    }
+
+    final allMedia = paths.first;
+    final total = await allMedia.assetCountAsync;
+    if (!context.mounted) {
+      return;
+    }
+    if (total == 0) {
+      _showAllMediaMessage(context, t.sendTab.picker.allMediaNoItems);
+      return;
+    }
+
+    final progress = ValueNotifier<int>(0);
+    final initialSelectionCount = ref.read(selectedSendingFilesProvider).length;
+    final loadingDialog = showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => AlertDialog(
+        content: ValueListenableBuilder<int>(
+          valueListenable: progress,
+          builder: (context, completed, _) => Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              LinearProgressIndicator(value: completed / total),
+              const SizedBox(height: 16),
+              Text(t.sendTab.picker.allMediaPreparing(completed: completed, total: total)),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    try {
+      const pageSize = 100;
+      for (var page = 0; page * pageSize < total; page++) {
+        final assets = await allMedia.getAssetListPaged(page: page, size: pageSize);
+        if (assets.isEmpty) {
+          break;
+        }
+        await ref
+            .redux(selectedSendingFilesProvider)
+            .dispatchAsync(
+              AddFilesAction(
+                files: assets,
+                converter: CrossFileConverters.convertAssetEntity,
+              ),
+            );
+        progress.value += assets.length;
+      }
+    } finally {
+      if (context.mounted) {
+        Navigator.of(context, rootNavigator: true).pop();
+      }
+      await loadingDialog;
+      progress.dispose();
+    }
+
+    if (context.mounted) {
+      final addedCount = ref.read(selectedSendingFilesProvider).length - initialSelectionCount;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(t.sendTab.picker.allMediaAdded(count: addedCount)),
+        ),
+      );
+    }
+  } catch (error, stackTrace) {
+    _logger.warning('Failed to select all photos and videos', error, stackTrace);
+    if (context.mounted) {
+      _showAllMediaMessage(context, '$error\n\n${t.sendTab.picker.allMediaError}');
+    }
+  }
+}
+
+void _showAllMediaMessage(BuildContext context, String message) {
+  if (!context.mounted) {
+    return;
+  }
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(message),
+    ),
+  );
 }
 
 Future<void> _pickText(BuildContext context, Ref ref) async {

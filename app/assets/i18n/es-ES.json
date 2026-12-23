@@ -1,5 +1,5 @@
 {
-  "appName": "LocalSend",
+  "appName": "Menta Vault",
   "general": {
     "accept": "Aceptar",
     "accepted": "Aceptado",
@@ -65,6 +65,11 @@
       "file": "Archivo",
       "folder": "Carpeta",
       "media": "Medios",
+      "allMedia": "Todas las fotos y vídeos",
+      "allMediaNoItems": "No se encontraron fotos ni vídeos.",
+      "allMediaPreparing": "Preparando {completed} de {total} archivos",
+      "allMediaAdded": "Añadidos {count} archivos a la selección.",
+      "allMediaError": "No se pudieron cargar todas las fotos y vídeos. Revisa el registro e inténtalo de nuevo.",
       "text": "Texto",
       "app": "App",
       "clipboard": "Pegar"
@@ -111,7 +116,7 @@
       "minimizeToTray": "Cerrar: Minimizar ventana",
       "launchAtStartup": "Inicio automático",
       "launchMinimized": "Inicio automático: Iniciar minimizado",
-      "showInContextMenu": "Mostrar LocalSend en el menú contextual",
+      "showInContextMenu": "Mostrar Menta Vault en el menú contextual",
       "softwareRendering": "Renderizado por software",
       "softwareRenderingDescription": "Úsalo si la ventana se queda en blanco, presenta errores gráficos o se cierra al iniciar. Se aplica tras reiniciar.",
       "animations": "Animaciones"
@@ -184,7 +189,7 @@
   },
   "networkInterfacesPage": {
     "title": "Interfaces de la red",
-    "info": "De forma predeterminada, LocalSend utiliza todas las interfaces de red disponibles. Aquí puede desactivar las redes no deseadas. Debe reiniciar el servidor para aplicar los cambios.",
+    "info": "De forma predeterminada, Menta Vault utiliza todas las interfaces de red disponibles. Aquí puede desactivar las redes no deseadas. Debe reiniciar el servidor para aplicar los cambios.",
     "preview": "Vista previa",
     "whitelist": "Lista blanca",
     "blacklist": "Lista negra"
@@ -308,17 +313,17 @@
     "autoAccept": "Aceptar solicitudes automáticamente",
     "requirePin": "Requerir PIN",
     "pinHint": "El PIN es \"{pin}\"",
-    "encryptionHint": "LocalSend utiliza un certificado autofirmado. Necesitas aceptarlo en el navegador.",
+    "encryptionHint": "Menta Vault utiliza un certificado autofirmado. Necesitas aceptarlo en el navegador.",
     "pendingRequests": "Solicitudes pendientes: {n}"
   },
   "webReceivePage": {
     "title": "Recibir mediante enlace"
   },
   "aboutPage": {
-    "title": "Sobre LocalSend",
+    "title": "Acerca de Menta Vault",
     "description": [
-      "LocalSend es una aplicación libre, de código abierto, que te permite compartir archivos y mensajes de forma segura con dispositivos cercanos a través de tu red local sin necesidad de conexión a Internet.",
-      "Está disponible para Android, iOS, macOS, Windows y Linux. Puedes encontrar todas las opciones de descarga en la página web oficial."
+      "Menta Vault es una app personal para transferir fotos y vídeos, basada en la tecnología de red local de código abierto de LocalSend.",
+      "Es una modificación independiente, no la aplicación oficial de LocalSend. Conserva la licencia Apache-2.0 original y las atribuciones obligatorias."
     ],
     "author": "Autor",
     "contributors": "Colaboradores",
@@ -416,7 +421,7 @@
     },
     "localNetworkUnauthorized": {
       "title": "@:dialogs.noPermission.title",
-      "description": "LocalSend no puede encontrar otros dispositivos sin tener permiso para escanear la red local. Por favor, concede este permiso en los ajustes.",
+      "description": "Menta Vault no puede encontrar otros dispositivos sin tener permiso para escanear la red local. Por favor, concede este permiso en los ajustes.",
       "gotoSettings": "Ajustes"
     },
     "messageInput": {
@@ -463,7 +468,7 @@
       "title": "Modos de envío",
       "single": "Enviar archivos a un solo destino. La selección se borrará una vez finalizada la transferencia.",
       "multiple": "Enviar archivos a múltiples destinos. La selección no se borrará.",
-      "link": "Los destinatarios que no tengan LocalSend instalado pueden descargar los archivos seleccionados abriendo el enlace en su navegador."
+      "link": "Los destinatarios que no tengan Menta Vault instalado pueden descargar los archivos seleccionados abriendo el enlace en su navegador."
     },
     "zoom": {
       "title": "URL"
@@ -476,7 +481,7 @@
   "tray": {
     "@info": "Las directrices de Apple son muy estrictas en cuanto a la expresión 'cerrar'.",
     "open": "@:general.open",
-    "close": "Cerrar LocalSend",
+    "close": "Cerrar Menta Vault",
     "closeWindows": "Cerrar"
   },
   "web": {

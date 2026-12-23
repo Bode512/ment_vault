@@ -327,7 +327,7 @@ jobs:
         with:
           upload_url: ${{ steps.draft_release.outputs.upload_url }}
           asset_path: result.exe
-          asset_name: LocalSend-${{ steps.get_version.outputs.version }}-windows-x86-64.exe
+          asset_name: MentaVault-${{ steps.get_version.outputs.version }}-windows-x86-64.exe
           asset_content_type: application/vnd.microsoft.portable-executable
 
       # LINUX CLI (x86_64)

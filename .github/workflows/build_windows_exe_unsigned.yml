@@ -60,7 +60,6 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path "${{ runner.temp }}\inno" | Out-Null
           Copy-Item -Path "app\build\windows\x64\runner\Release\*" -Destination "${{ runner.temp }}\inno" -Recurse
-          Copy-Item -Path "app\assets\packaging\logo.ico" -Destination "${{ runner.temp }}\inno"
           Copy-Item -Path "support\build\windows\x64\*" -Destination "${{ runner.temp }}\inno" -Recurse
           New-Item -ItemType Directory -Force -Path "${{ runner.temp }}\inno-result" | Out-Null
 
@@ -69,11 +68,11 @@ jobs:
         run: iscc /DSkipSignTool /DSkipMsixHelper "/DPayloadDir=${{ runner.temp }}\inno" "/DResultDir=${{ runner.temp }}\inno-result" support\scripts\compile_windows_exe-inno.iss
 
       - name: Rename installer
-        run: Rename-Item -Path "${{ runner.temp }}\inno-result\localsend.exe" -NewName "LocalSend-${{ needs.build.outputs.version }}-windows-x86-64.exe"
+        run: Rename-Item -Path "${{ runner.temp }}\inno-result\menta-vault-setup.exe" -NewName "MentaVault-${{ needs.build.outputs.version }}-windows-x86-64.exe"
 
       - name: Upload installer
         uses: actions/upload-artifact@v6
         with:
           name: windows-exe-x86-64-unsigned
-          path: ${{ runner.temp }}\inno-result\LocalSend-${{ needs.build.outputs.version }}-windows-x86-64.exe
+          path: ${{ runner.temp }}\inno-result\MentaVault-${{ needs.build.outputs.version }}-windows-x86-64.exe
           if-no-files-found: error

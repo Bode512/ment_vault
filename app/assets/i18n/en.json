@@ -1,5 +1,5 @@
 {
-  "appName": "LocalSend",
+  "appName": "Menta Vault",
   "general": {
     "accept": "Accept",
     "accepted": "Accepted",
@@ -65,6 +65,11 @@
       "file": "File",
       "folder": "Folder",
       "media": "Media",
+      "allMedia": "All photos and videos",
+      "allMediaNoItems": "No photos or videos were found.",
+      "allMediaPreparing": "Preparing {completed} of {total} files",
+      "allMediaAdded": "Added {count} files to the selection.",
+      "allMediaError": "Could not load all photos and videos. Check the log and retry.",
       "text": "Text",
       "app": "App",
       "clipboard": "Paste"
@@ -111,7 +116,7 @@
       "minimizeToTray": "Minimize to the System Tray/Menu Bar when closing",
       "launchAtStartup": "Autostart after login",
       "launchMinimized": "Autostart: Start hidden",
-      "showInContextMenu": "Show LocalSend in context menu",
+      "showInContextMenu": "Show Menta Vault in context menu",
       "softwareRendering": "Software rendering",
       "softwareRenderingDescription": "Use if the window stays blank, glitches or closes on start. Takes effect after a restart.",
       "animations": "Animations"
@@ -184,7 +189,7 @@
   },
   "networkInterfacesPage": {
     "title": "Network Interfaces",
-    "info": "By default, LocalSend uses all available network interfaces. You can exclude unwanted networks here. You need to restart the server to apply the changes.",
+    "info": "By default, Menta Vault uses all available network interfaces. You can exclude unwanted networks here. You need to restart the server to apply the changes.",
     "preview": "Preview",
     "whitelist": "Whitelist",
     "blacklist": "Blacklist"
@@ -308,17 +313,17 @@
     "autoAccept": "Automatically accept requests",
     "requirePin": "Require PIN",
     "pinHint": "The PIN is \"{pin}\"",
-    "encryptionHint": "LocalSend uses a self-signed certificate. You need to accept it in your browser.",
+    "encryptionHint": "Menta Vault uses a self-signed certificate. You need to accept it in your browser.",
     "pendingRequests": "Pending requests: {n}"
   },
   "webReceivePage": {
     "title": "Receive via link"
   },
   "aboutPage": {
-    "title": "About LocalSend",
+    "title": "About Menta Vault",
     "description": [
-      "LocalSend is a free, open-source app that allows you to securely share files and messages with nearby devices over your local network without needing an internet connection.",
-      "This app is available on Android, iOS, macOS, Windows and Linux. You can find all download options on the official homepage."
+      "Menta Vault is a personal photo and video transfer app built on LocalSend's open-source local-network technology.",
+      "This is an independent modification, not the official LocalSend app. It preserves the original Apache-2.0 license and required attributions."
     ],
     "author": "Author",
     "contributors": "Contributors",
@@ -486,7 +491,7 @@
     },
     "localNetworkUnauthorized": {
       "title": "@:dialogs.noPermission.title",
-      "description": "LocalSend can't find other devices without having the permission to scan the local network. Please grant this permission in the settings.",
+      "description": "Menta Vault can't find other devices without having the permission to scan the local network. Please grant this permission in the settings.",
       "gotoSettings": "Settings"
     },
     "messageInput": {
@@ -533,7 +538,7 @@
       "title": "Send modes",
       "single": "Sends files to one recipient. Selection will be cleared after finished files transfer.",
       "multiple": "Sends files to multiple recipients. Selection will not be cleared after finished files transfer.",
-      "link": "Recipients who do not have LocalSend installed can download the selected files by opening the link in their browser."
+      "link": "Recipients who do not have Menta Vault installed can download the selected files by opening the link in their browser."
     },
     "zoom": {
       "title": "URL"
@@ -546,7 +551,7 @@
   "tray": {
     "@info": "Apple Guidelines are very strict about the \"close\" wording.",
     "open": "@:general.open",
-    "close": "Quit LocalSend",
+    "close": "Quit Menta Vault",
     "closeWindows": "Exit"
   },
   "web": {

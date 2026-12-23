@@ -9,6 +9,9 @@ import 'package:refena_flutter/refena_flutter.dart';
 import 'package:yaru/yaru.dart' as yaru;
 
 final _borderRadius = BorderRadius.circular(5);
+const _carbon = Color(0xFF202326);
+const _slate = Color(0xFF59636D);
+const _mint = Color(0xFF70D6B2);
 
 ThemeData getTheme(ColorMode colorMode, Color customColor, Brightness brightness, DynamicColors? dynamicColors, {required bool isTv}) {
   final theme = colorMode == ColorMode.yaru ? _getYaruTheme(brightness) : _getLocalSendTheme(colorMode, customColor, brightness, dynamicColors);
@@ -167,13 +170,31 @@ ThemeData _withFocusRing(ThemeData theme) {
 }
 
 ColorScheme _determineColorScheme(ColorMode mode, Color customColor, Brightness brightness, DynamicColors? dynamicColors) {
-  final defaultColorScheme = ColorScheme.fromSeed(
-    seedColor: Colors.teal,
-    brightness: brightness,
-  );
+  final defaultColorScheme =
+      ColorScheme.fromSeed(
+        seedColor: _mint,
+        brightness: Brightness.dark,
+      ).copyWith(
+        primary: _mint,
+        onPrimary: _carbon,
+        secondary: _slate,
+        onSecondary: Colors.white,
+        surface: _carbon,
+        onSurface: Colors.white,
+        onSurfaceVariant: const Color(0xFFE1E5E8),
+        surfaceContainerLowest: _carbon,
+        surfaceContainerLow: _slate,
+        surfaceContainer: _slate,
+        surfaceContainerHigh: _slate,
+        surfaceContainerHighest: _slate,
+        secondaryContainer: _slate,
+        onSecondaryContainer: Colors.white,
+        outline: _slate,
+        surfaceTint: _mint,
+      );
 
   final colorScheme = switch (mode) {
-    ColorMode.system => brightness == Brightness.light ? dynamicColors?.light : dynamicColors?.dark,
+    ColorMode.system => null,
     ColorMode.localsend => null,
     ColorMode.oled => (dynamicColors?.dark ?? defaultColorScheme).copyWith(
       surface: Colors.black,

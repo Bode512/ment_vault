@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:localsend_app/gen/assets.gen.dart';
+import 'package:localsend_app/config/brand.dart';
 
 class LocalSendLogo extends StatelessWidget {
   final bool withText;
@@ -8,14 +8,16 @@ class LocalSendLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final logo = ColorFiltered(
-      colorFilter: ColorFilter.mode(
-        Theme.of(context).colorScheme.primary,
-        BlendMode.srcATop,
-      ),
-      child: Assets.img.logo512.image(
-        width: 200,
-        height: 200,
+    final colorScheme = Theme.of(context).colorScheme;
+    final logo = SizedBox(
+      width: 200,
+      height: 200,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Icon(Icons.eco_rounded, size: 190, color: colorScheme.primary),
+          Icon(Icons.lock_rounded, size: 72, color: colorScheme.onPrimary),
+        ],
       ),
     );
 
@@ -24,7 +26,7 @@ class LocalSendLogo extends StatelessWidget {
         children: [
           logo,
           const Text(
-            'LocalSend',
+            brandName,
             style: TextStyle(fontSize: 36, fontWeight: FontWeight.bold),
             textAlign: TextAlign.center,
           ),
