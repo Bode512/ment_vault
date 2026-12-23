@@ -3315,16 +3315,26 @@ dependencies = [
 name = "rust_lib_localsend_app"
 version = "0.1.0"
 dependencies = [
+ "aes-gcm",
  "anyhow",
  "bytes",
  "flutter_rust_bridge",
+ "hex",
+ "hkdf",
+ "http-body-util",
+ "hyper",
+ "hyper-util",
  "localsend",
+ "rand 0.10.2",
+ "sha2 0.10.9",
  "tokio",
+ "tokio-stream",
  "tokio-util",
  "tracing",
  "tracing-android",
  "tracing-subscriber",
  "uuid",
+ "zeroize",
 ]
 
 [[package]]

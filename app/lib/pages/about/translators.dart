@@ -32,6 +32,7 @@ const _translators = <AppLocale, List<String>>{
   AppLocale.esEs: [
     'Esteban Daniel Saracho (@esaracho)',
     'Rafael González (@LoboGuardian)',
+    'Bode512 (@bode512)',
   ],
   AppLocale.fa: [
     '@farshad991',

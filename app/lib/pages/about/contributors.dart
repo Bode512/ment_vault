@@ -4,6 +4,7 @@ part of 'about_page.dart';
 /// who is maintainer of one of the distribution channels.
 /// Translators should not be listed here.
 const _contributors = <String>[
+  'Bode512 (@bode512)',
   'Gabriel Lima (@TheGB0077)',
   '@Caesarovich',
   '@gitstart',
@@ -12,6 +13,7 @@ const _contributors = <String>[
 
 /// Maintainers of one of the distribution channels.
 const _packageMaintainers = <String>[
+  'Bode512 (@bode512)',
   '@brogers5',
   '@Nixuge',
   '@proletarius101',

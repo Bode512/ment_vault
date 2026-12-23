@@ -19,7 +19,9 @@ final _translatorWithGithubRegex = RegExp(r'(.+) \(@([\w\-_]+)\)');
 
 class AboutPage extends StatelessWidget {
   const AboutPage();
-
+  //bueno añadir que esta modeficado por mi Bode512
+  // un texto el github.com/bode512
+  
   @override
   Widget build(BuildContext context) {
     final primaryColor = Theme.of(context).colorScheme.primary;
@@ -149,6 +151,12 @@ class AboutPage extends StatelessWidget {
               ),
               TextButton(
                 onPressed: () async {
+                  await launchUrl(Uri.parse('https://gitlab.com/bode512'), mode: LaunchMode.externalApplication);
+                },
+                child: const Text('Source Code (Gitlab)'),
+              ),
+              TextButton(
+                onPressed: () async {
                   await launchUrl(Uri.parse('https://codeberg.org/localsend/localsend'), mode: LaunchMode.externalApplication);
                 },
                 child: const Text('Source Code (Codeberg)'),
@@ -216,7 +224,9 @@ InlineSpan _buildContributor({required String label, required Color primaryColor
       ],
     );
   }
-
+  //bueno añadir que esta modeficado por mi Bode512
+  // un texto el github.com/bode512
+  
   // Only full name
   return TextSpan(text: '$newLineStr$label');
 }

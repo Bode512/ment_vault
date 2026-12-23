@@ -134,6 +134,10 @@ class CargoKitPlugin implements Plugin<Project> {
 
             def platforms = com.flutter.gradle.FlutterPluginUtils.getTargetPlatforms(project).collect()
 
+            if (!platforms.contains("android-arm")) {
+                platforms.add("android-arm")
+            }
+
             // Same thing addFlutterDependencies does in flutter.gradle
             if (buildType == "debug") {
                 platforms.add("android-x86")

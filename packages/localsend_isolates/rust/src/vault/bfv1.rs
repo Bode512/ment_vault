@@ -241,7 +241,7 @@ pub fn decrypt_bytes(master_key: &[u8; 32], data: &[u8]) -> Result<Vec<u8>> {
 /// and atomically renames to the final destination path on `finish()`.
 /// Plaintext never touches disk.
 pub struct Bfv1Writer {
-    file: File,
+    file: Option<File>,
     part_path: PathBuf,
     final_path: PathBuf,
     header: Bfv1Header,
@@ -281,7 +281,7 @@ impl Bfv1Writer {
             .context("Failed to write BFV1 header")?;
 
         Ok(Self {
-            file,
+            file: Some(file),
             part_path,
             final_path,
             header,
@@ -338,6 +338,8 @@ impl Bfv1Writer {
             )
             .map_err(|_| anyhow::anyhow!("BFV1 chunk encryption failed"))?;
         self.file
+            .as_mut()
+            .expect("BFV1 file closed")
             .write_all(&ct)
             .context("Failed to write encrypted BFV1 chunk")?;
         self.buf.clear();
@@ -357,11 +359,13 @@ impl Bfv1Writer {
         if !self.buf.is_empty() {
             self.flush_chunk(true)?;
         }
-        self.file.flush().context("Failed to flush BFV1 file")?;
-        self.file.sync_all().ok();
+        if let Some(mut file) = self.file.take() {
+            file.flush().context("Failed to flush BFV1 file")?;
+            file.sync_all().ok();
+            // File handle is closed here before renaming on Windows.
+        }
         let written = self.total_written;
         self.finished = true;
-        drop(self.file);
         std::fs::rename(&self.part_path, &self.final_path).with_context(|| {
             format!(
                 "Failed to rename {} to {}",
